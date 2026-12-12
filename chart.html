@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0f172a" />
+<title>Stock Charts</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#22c55e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin-bottom:4px; }
+  p.sub { color:var(--muted); font-size:.9rem; margin-bottom:14px; }
+  form { display:flex; gap:8px; margin-bottom:10px; }
+  input { flex:1; min-width:0; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:1rem; }
+  button { padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:.95rem; cursor:pointer; }
+  button.go { background:var(--accent); border-color:var(--accent); color:#04210f; font-weight:600; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .quick { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  #chart { height:75vh; min-height:480px; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); }
+  .note { color:var(--muted); font-size:.8rem; margin-top:12px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Stock charts</h1>
+  <p class="sub">Candles, volume, RSI, and MACD. Use the toolbar on the chart to add indicators or drawing tools.</p>
+
+  <form id="f">
+    <input id="sym" type="text" placeholder="Ticker, for example NYSE:AMC" autocapitalize="characters" autocomplete="off" />
+    <button class="go" type="submit">Load chart</button>
+  </form>
+
+  <div class="quick" id="quick">
+    <button type="button" data-s="NYSE:AMC">AMC</button>
+    <button type="button" data-s="NASDAQ:BRKH">BRKH</button>
+    <button type="button" data-s="AMEX:SPY">SPY</button>
+    <button type="button" data-s="NASDAQ:QQQ">QQQ</button>
+    <button type="button" data-s="NYSE:GME">GME</button>
+  </div>
+
+  <div id="chart"></div>
+
+  <p class="note">Charts are provided by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> and may be delayed. This page is for education and is not financial advice.</p>
+</div>
+
+<script>
+  function loadChart(symbol) {
+    var box = document.getElementById("chart");
+    box.innerHTML = "";
+    var holder = document.createElement("div");
+    holder.className = "tradingview-widget-container";
+    holder.style.height = "100%";
+    holder.style.width = "100%";
+    var inner = document.createElement("div");
+    inner.className = "tradingview-widget-container__widget";
+    inner.style.height = "100%";
+    inner.style.width = "100%";
+    holder.appendChild(inner);
+
+    var s = document.createElement("script");
+    s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    s.async = true;
+    s.text = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: "D",
+      timezone: "America/New_York",
+      theme: "dark",
+      style: "1",
+      locale: "en",
+      backgroundColor: "#1e293b",
+      allow_symbol_change: true,
+      hide_side_toolbar: false,
+      withdateranges: true,
+      details: true,
+      calendar: false,
+      studies: ["Volume@tv-basicstudies", "RSI@tv-basicstudies", "MACD@tv-basicstudies"],
+      support_host: "https://www.tradingview.com"
+    });
+    holder.appendChild(s);
+    box.appendChild(holder);
+  }
+
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = document.getElementById("sym").value.trim().toUpperCase();
+    if (v) loadChart(v);
+  });
+  document.getElementById("quick").addEventListener("click", function (e) {
+    var s = e.target.getAttribute("data-s");
+    if (s) { document.getElementById("sym").value = s; loadChart(s); }
+  });
+
+  loadChart("NYSE:AMC");
+</script>
+</body>
+</html>

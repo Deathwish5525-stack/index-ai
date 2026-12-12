@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Investment Helper – Educational Tool</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dim: #16a34a;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      text-align: center;
+      padding: 24px 0 16px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .disclaimer {
+      background: #451a03;
+      border: 1px solid #92400e;
+      color: #fcd34d;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .disclaimer strong {
+      color: #fbbf24;
+    }
+
+    /* Search */
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--blue);
+    }
+
+    .search-box button {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      padding: 0 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-box button:active {
+      background: var(--accent-dim);
+    }
+
+    /* Result card */
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .symbol {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .company-name {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .price {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .change {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .change.positive { color: var(--accent); }
+    .change.negative { color: var(--danger); }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+
+    .meta-item {
+      background: #0f172a;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .meta-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-bottom: 2px;
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+    }
+
+    .error {
+      background: #450a0a;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 28px;
+    }
+
+    section h2 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .portfolio-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .portfolio-card h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .portfolio-card p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .allocation {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alloc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      background: #0f172a;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .alloc-row .ticker {
+      font-weight: 600;
+      color: var(--blue);
+      cursor: pointer;
+    }
+
+    .alloc-row .ticker:hover {
+      text-decoration: underline;
+    }
+
+    .pct {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* Popular list */
+    .popular-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .popular-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .popular-item:active {
+      border-color: var(--blue);
+    }
+
+    .popular-item .t {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .popular-item .n {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    /* Watchlist */
+    .watchlist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .watch-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .watch-item .left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .watch-item .sym {
+      font-weight: 700;
+    }
+
+    .watch-item .price-sm {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .add-watch {
+      margin-top: 12px;
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 20px 0;
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📈 Investment Helper</h1>
+      <p>Educational stock lookup & example ideas</p>
+    </header>
+
+    <div class="disclaimer">
+      <strong>Not financial advice.</strong> This is an educational tool only. 
+      Past performance does not guarantee future results. 
+      Investing involves risk of loss. Do your own research. 
+      Data may be delayed. You confirmed you understand the risks.
+    </div>
+
+    <!-- Search -->
+    <div class="search-box">
+      <input type="text" id="symbolInput" placeholder="Search ticker (e.g. AAPL, VOO, TSLA)" autocomplete="off" />
+      <button id="searchBtn">Look up</button>
+    </div>
+
+    <div id="errorBox" class="error"></div>
+
+    <!-- Result -->
+    <div id="resultCard" class="result-card">
+      <div class="result-header">
+        <div>
+          <div class="symbol" id="resSymbol">—</div>
+          <div class="company-name" id="resName">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="price" id="resPrice">—</div>
+          <div class="change" id="resChange">—</div>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-item"><span>Previous Close</span><div id="resPrev">—</div></div>
+        <div class="meta-item"><span>Day Range</span><div id="resRange">—</div></div>
+        <div class="meta-item"><span>Volume</span><div id="resVol">—</div></div>
+        <div class="meta-item"><span>52-Week</span><div id="res52">—</div></div>
+      </div>
+      <button class="add-watch" id="addWatchBtn">+ Add to Watchlist</button>
+    </div>
+
+    <!-- Example Portfolios -->
+    <section>
+      <h2>Example Portfolios <span style="font-size:0.75rem;color:var(--muted);font-weight:400">(Educational only)</span></h2>
+      <div class="tabs">
+        <button class="tab active" data-risk="conservative">Conservative</button>
+        <button class="tab" data-risk="moderate">Moderate</button>
+        <button class="tab" data-risk="aggressive">Aggressive</button>
+      </div>
+
+      <div id="portfolioContent"></div>
+    </section>
+
+    <!-- Popular -->
+    <section>
+      <h2>Popular ETFs & Stocks</h2>
+      <div class="popular-grid" id="popularGrid"></div>
+    </section>
+
+    <!-- Watchlist -->
+    <section>
+      <h2>Your Watchlist</h2>
+      <div class="watchlist" id="watchlist"></div>
+      <p id="emptyWatch" style="color:var(--muted);font-size:0.9rem;">No symbols yet. Search and add some.</p>
+    </section>
+
+    <footer>
+      Data via Yahoo Finance (may be delayed).<br>
+      This tool is for education only • Not affiliated with any broker<br>
+      Always verify prices on your brokerage platform.
+    </footer>
+  </div>
+
+  <script>
+    // ========== Data ==========
+    const portfolios = {
+      conservative: {
+        title: "Conservative Example",
+        desc: "Focus on stability and income. Higher allocation to bonds and broad market.",
+        items: [
+          { ticker: "BND", name: "Total Bond Market", pct: "40%" },
+          { ticker: "VTI", name: "Total Stock Market", pct: "30%" },
+          { ticker: "VXUS", name: "International Stocks", pct: "15%" },
+          { ticker: "VNQ", name: "Real Estate", pct: "10%" },
+          { ticker: "VTIP", name: "TIPS (Inflation Protected)", pct: "5%" }
+        ]
+      },
+      moderate: {
+        title: "Moderate Example",
+        desc: "Balanced growth with some fixed income. Common long-term allocation.",
+        items: [
+          { ticker: "VTI", name: "Total Stock Market", pct: "50%" },
+          { ticker: "VXUS", name: "International Stocks", pct: "20%" },
+          { ticker: "BND", name: "Total Bond Market", pct: "20%" },
+          { ticker: "VNQ", name: "Real Estate", pct: "5%" },
+          { ticker: "GLD", name: "Gold", pct: "5%" }
+        ]
+      },
+      aggressive: {
+        title: "Aggressive Example",
+        desc: "Higher growth potential, higher volatility. Mostly equities.",
+        items: [
+          { ticker: "VTI", name: "Total Stock Market", pct: "50%" },
+          { ticker: "QQQ", name: "Nasdaq-100", pct: "20%" },
+          { ticker: "VXUS", name: "International Stocks", pct: "15%" },
+          { ticker: "VWO", name: "Emerging Markets", pct: "10%" },
+          { ticker: "ARKK", name: "Innovation (higher risk)", pct: "5%" }
+        ]
+      }
+    };
+
+    const popular = [
+      { t: "VOO", n: "S&P 500 ETF" },
+      { t: "VTI", n: "Total Market" },
+      { t: "QQQ", n: "Nasdaq-100" },
+      { t: "AAPL", n: "Apple" },
+      { t: "MSFT", n: "Microsoft" },
+      { t: "NVDA", n: "NVIDIA" },
+      { t: "AMZN", n: "Amazon" },
+      { t: "GOOGL", n: "Alphabet" },
+      { t: "TSLA", n: "Tesla" },
+      { t: "SPY", n: "S&P 500 (SPDR)" },
+      { t: "BND", n: "Bond Market" },
+      { t: "VXUS", n: "Intl Stocks" }
+    ];
+
+    // ========== State ==========
+    let currentSymbol = null;
+    let watchlist = JSON.parse(localStorage.getItem("inv_watchlist") || "[]");
+
+    // ========== DOM ==========
+    const symbolInput = document.getElementById("symbolInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const resultCard = document.getElementById("resultCard");
+    const errorBox = document.getElementById("errorBox");
+    const portfolioContent = document.getElementById("portfolioContent");
+    const popularGrid = document.getElementById("popularGrid");
+    const watchlistEl = document.getElementById("watchlist");
+    const emptyWatch = document.getElementById("emptyWatch");
+    const addWatchBtn = document.getElementById("addWatchBtn");
+
+    // ========== Helpers ==========
+    function formatNumber(n) {
+      if (n == null || isNaN(n)) return "—";
+      return Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function formatVolume(v) {
+      if (!v) return "—";
+      if (v >= 1e9) return (v / 1e9).toFixed(2) + "B";
+      if (v >= 1e6) return (v / 1e6).toFixed(2) + "M";
+      if (v >= 1e3) return (v / 1e3).toFixed(1) + "K";
+      return v.toString();
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+      resultCard.classList.remove("visible");
+    }
+
+    function hideError() {
+      errorBox.style.display = "none";
+    }
+
+    // ========== Quote Lookup (Yahoo via cors.dev proxy – no API key needed) ==========
+    async function lookupSymbol(symbol) {
+      symbol = symbol.trim().toUpperCase();
+      if (!symbol) return;
+
+      hideError();
+      resultCard.classList.remove("visible");
+      resultCard.innerHTML = '<div class="loading">Looking up ' + symbol + '…</div>';
+      resultCard.classList.add("visible");
+
+      try {
+        const url = `https://proxy.cors.dev/https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Network error");
+
+        const data = await res.json();
+        const result = data?.chart?.result?.[0];
+
+        if (!result || !result.meta) {
+          throw new Error("Symbol not found or no data available");
+        }
+
+        const meta = result.meta;
+        const price = meta.regularMarketPrice ?? meta.previousClose;
+        const prev = meta.chartPreviousClose ?? meta.previousClose;
+        const change = price - prev;
+        const changePct = prev ? (change / prev) * 100 : 0;
+
+        currentSymbol = symbol;
+
+        // Rebuild card
+        resultCard.innerHTML = `
+          <div class="result-header">
+            <div>
+              <div class="symbol">${meta.symbol || symbol}</div>
+              <div class="company-name">${meta.longName || meta.shortName || "—"}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">$${formatNumber(price)}</div>
+              <div class="change ${change >= 0 ? "positive" : "negative"}">
+                ${change >= 0 ? "+" : ""}${formatNumber(change)} (${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%)
+              </div>
+            </div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-item"><span>Previous Close</span><div>$${formatNumber(prev)}</div></div>
+            <div class="meta-item"><span>Day Range</span><div>$${formatNumber(meta.regularMarketDayLow)} – $${formatNumber(meta.regularMarketDayHigh)}</div></div>
+            <div class="meta-item"><span>Volume</span><div>${formatVolume(meta.regularMarketVolume)}</div></div>
+            <div class="meta-item"><span>52-Week</span><div>$${formatNumber(meta.fiftyTwoWeekLow)} – $${formatNumber(meta.fiftyTwoWeekHigh)}</div></div>
+          </div>
+          <button class="add-watch" id="addWatchBtn">+ Add to Watchlist</button>
+        `;
+
+        document.getElementById("addWatchBtn").addEventListener("click", () => {
+          addToWatchlist(symbol, meta.longName || meta.shortName || symbol, price);
+        });
+
+      } catch (err) {
+        showError("Could not load data for \"" + symbol + "\". Check the ticker or try again later. (" + err.message + ")");
+      }
+    }
+
+    // ========== Watchlist ==========
+    function saveWatchlist() {
+      localStorage.setItem("inv_watchlist", JSON.stringify(watchlist));
+    }
+
+    function addToWatchlist(symbol, name, price) {
+      if (watchlist.find(w => w.symbol === symbol)) {
+        alert(symbol + " is already in your watchlist");
+        return;
+      }
+      watchlist.unshift({ symbol, name, price });
+      saveWatchlist();
+      renderWatchlist();
+    }
+
+    function removeFromWatchlist(symbol) {
+      watchlist = watchlist.filter(w => w.symbol !== symbol);
+      saveWatchlist();
+      renderWatchlist();
+    }
+
+    function renderWatchlist() {
+      watchlistEl.innerHTML = "";
+      if (watchlist.length === 0) {
+        emptyWatch.style.display = "block";
+        return;
+      }
+      emptyWatch.style.display = "none";
+
+      watchlist.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "watch-item";
+        div.innerHTML = `
+          <div class="left">
+            <div class="sym">${item.symbol}</div>
+            <div class="price-sm">${item.name || ""}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="remove-btn" title="Remove">×</button>
+          </div>
+        `;
+        div.querySelector(".sym").style.cursor = "pointer";
+        div.querySelector(".sym").addEventListener("click", () => {
+          symbolInput.value = item.symbol;
+          lookupSymbol(item.symbol);
+        });
+        div.querySelector(".remove-btn").addEventListener("click", () => removeFromWatchlist(item.symbol));
+        watchlistEl.appendChild(div);
+      });
+    }
+
+    // ========== Portfolios ==========
+    function renderPortfolio(risk) {
+      const p = portfolios[risk];
+      portfolioContent.innerHTML = `
+        <div class="portfolio-card">
+          <h3>${p.title}</h3>
+          <p>${p.desc}</p>
+          <div class="allocation">
+            ${p.items.map(i => `
+              <div class="alloc-row">
+                <div>
+                  <span class="ticker" data-t="${i.ticker}">${i.ticker}</span>
+                  <span style="color:var(--muted);font-size:0.8rem;margin-left:6px">${i.name}</span>
+                </div>
+                <div class="pct">${i.pct}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      portfolioContent.querySelectorAll(".ticker").forEach(el => {
+        el.addEventListener("click", () => {
+          symbolInput.value = el.dataset.t;
+          lookupSymbol(el.dataset.t);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // ========== Popular ==========
+    function renderPopular() {
+      popularGrid.innerHTML = popular.map(p => `
+        <div class="popular-item" data-t="${p.t}">
+          <div class="t">${p.t}</div>
+          <div class="n">${p.n}</div>
+        </div>
+      `).join("");
+
+      popularGrid.querySelectorAll(".popular-item").forEach(el => {
+        el.addEventListener("click", () => {
+          symbolInput.value = el.dataset.t;
+          lookupSymbol(el.dataset.t);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // ========== Events ==========
+    searchBtn.addEventListener("click", () => lookupSymbol(symbolInput.value));
+    symbolInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") lookupSymbol(symbolInput.value);
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderPortfolio(tab.dataset.risk);
+      });
+    });
+
+    // ========== Init ==========
+    renderPortfolio("conservative");
+    renderPopular();
+    renderWatchlist();
+  </script>
+</body>
+</html>
